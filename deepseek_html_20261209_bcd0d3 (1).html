@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RQData 技术指标因子全量解读 · 在线手册</title>
+    <!-- MathJax 配置，用于渲染数学公式 -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'],
+                ignoreHtmlClass: 'no-mathjax'
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async></script>
+    <!-- 使用现代字体与基础样式 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #f6f8fc;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: #1e293b;
+            line-height: 1.6;
+            padding: 2rem 1.5rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* 搜索栏 */
+        .search-section {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(0, 20, 40, 0.06), 0 2px 6px rgba(0, 0, 0, 0.02);
+            padding: 1.25rem 1.75rem;
+            margin-bottom: 2.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 1rem;
+            position: sticky;
+            top: 1rem;
+            z-index: 100;
+            transition: box-shadow 0.2s;
+        }
+
+        .search-section:focus-within {
+            box-shadow: 0 12px 28px rgba(0, 80, 200, 0.12), 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .search-icon {
+            font-size: 1.4rem;
+            color: #3b82f6;
+            line-height: 1;
+        }
+
+        #factor-search {
+            flex: 1;
+            min-width: 220px;
+            padding: 0.85rem 1.2rem;
+            font-size: 1.05rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 40px;
+            outline: none;
+            background: white;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        #factor-search:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+        }
+
+        .search-stats {
+            font-size: 0.9rem;
+            color: #64748b;
+            background: #f1f5f9;
+            padding: 0.4rem 1rem;
+            border-radius: 30px;
+            white-space: nowrap;
+            font-weight: 500;
+        }
+
+        .clear-search {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 1.6rem;
+            cursor: pointer;
+            line-height: 1;
+            padding: 0 0.4rem;
+            border-radius: 50%;
+            transition: color 0.15s, background 0.15s;
+        }
+
+        .clear-search:hover {
+            color: #ef4444;
+            background: #fee2e2;
+        }
+
+        /* 主标题 */
+        .doc-header {
+            margin-bottom: 2.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .doc-header h1 {
+            font-size: 2.6rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #0f2b5e 0%, #2563eb 80%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .doc-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1.2rem;
+            color: #64748b;
+            font-size: 0.95rem;
+        }
+
+        .doc-meta a {
+            color: #2563eb;
+            text-decoration: none;
+            border-bottom: 1px dotted #94a3b8;
+        }
+
+        .doc-meta a:hover {
+            border-bottom-color: #2563eb;
+        }
+
+        /* 卡片通用样式 */
+        .card {
+            background: white;
+            border-radius: 24px;
+            padding: 1.8rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02), 0 1px 3px rgba(0, 0, 0, 0.03);
+            border: 1px solid #eef2f6;
+            transition: box-shadow 0.2s;
+        }
+
+        .card:hover {
+            box-shadow: 0 10px 24px rgba(0, 40, 100, 0.04), 0 2px 6px rgba(0, 0, 0, 0.02);
+        }
+
+        /* 章节标题 */
+        h2 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            margin: 2.2rem 0 1.2rem;
+            padding-bottom: 0.4rem;
+            border-bottom: 2px solid #dbeafe;
+            color: #0f2b5e;
+        }
+
+        h2:first-of-type {
+            margin-top: 0.5rem;
+        }
+
+        h3 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin: 1.8rem 0 0.8rem;
+            color: #1e3a8a;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        h3 .factor-badge {
+            background: #dbeafe;
+            color: #1e40af;
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 0.2rem 0.8rem;
+            border-radius: 30px;
+            letter-spacing: 0.01em;
+        }
+
+        h4 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 1.3rem 0 0.6rem;
+            color: #334155;
+        }
+
+        /* 公式块和代码 */
+        .formula-block {
+            background: #f8fafc;
+            border-left: 4px solid #3b82f6;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            margin: 1rem 0;
+            overflow-x: auto;
+        }
+
+        pre {
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 1.2rem 1.5rem;
+            border-radius: 16px;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            margin: 1rem 0;
+        }
+
+        code {
+            font-family: 'JetBrains Mono', monospace;
+            background: #f1f5f9;
+            padding: 0.2rem 0.4rem;
+            border-radius: 6px;
+            font-size: 0.9em;
+        }
+
+        pre code {
+            background: transparent;
+            padding: 0;
+            color: inherit;
+        }
+
+        /* 表格 */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1.2rem 0;
+            font-size: 0.95rem;
+            background: white;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+        }
+
+        th {
+            background: #f1f5f9;
+            font-weight: 600;
+            color: #0f172a;
+            text-align: left;
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        td {
+            padding: 0.8rem 1rem;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* 列表 */
+        ul, ol {
+            padding-left: 1.5rem;
+            margin: 0.8rem 0;
+        }
+
+        li {
+            margin: 0.35rem 0;
+        }
+
+        /* 搜索高亮 */
+        .search-highlight {
+            background-color: #fef9c3;
+            border-radius: 4px;
+            padding: 0.05rem 0.2rem;
+            box-shadow: 0 0 0 1px #fde047;
+            transition: background 0.15s;
+        }
+
+        .factor-item {
+            transition: opacity 0.2s;
+        }
+
+        .factor-item.hidden {
+            display: none;
+        }
+
+        /* 引用和注释 */
+        .note {
+            background: #fffbeb;
+            border-left: 4px solid #f59e0b;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            margin: 1rem 0;
+            color: #78350f;
+            font-size: 0.95rem;
+        }
+
+        .note strong {
+            color: #92400e;
+        }
+
+        /* 目录导航 */
+        .toc {
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .toc h2 {
+            margin-top: 0;
+            border-bottom: none;
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+        }
+
+        .toc-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 0.6rem 1.5rem;
+        }
+
+        .toc-grid a {
+            color: #1e40af;
+            text-decoration: none;
+            font-weight: 500;
+            border-bottom: 1px dotted transparent;
+            transition: border-color 0.15s;
+            display: inline-block;
+            padding: 0.2rem 0;
+        }
+
+        .toc-grid a:hover {
+            border-bottom-color: #1e40af;
+        }
+
+        /* 响应式 */
+        @media (max-width: 700px) {
+            body { padding: 1rem; }
+            .card { padding: 1.2rem; }
+            h1 { font-size: 2rem; }
+            .search-section { padding: 1rem; }
+            .toc-grid { grid-template-columns: 1fr; }
+        }
+
+        /* 无结果提示 */
+        .no-results {
+            display: none;
+            background: #fef2f2;
+            color: #991b1b;
+            padding: 2rem;
+            text-align: center;
+            border-radius: 16px;
+            font-weight: 500;
+            margin: 1rem 0;
+        }
+
+        .no-results.show {
+            display: block;
+        }
+
+        /* 锚点偏移，避免被 sticky 搜索遮挡 */
+        :target {
+            scroll-margin-top: 100px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 搜索栏 -->
+        <div class="search-section">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="factor-search" placeholder="搜索因子名称或字段（例如：MACD、RSI、BOLL、成交量…）" autocomplete="off">
+            <span class="search-stats" id="search-stats">共 0 个因子</span>
+            <button class="clear-search" id="clear-search" title="清除搜索" style="display: none;">×</button>
+        </div>
+
+        <!-- 文档头 -->
+        <div class="doc-header">
+            <h1>RQData 技术指标因子全量解读</h1>
+            <div class="doc-meta">
+                <span>📅 整理自官方文档</span>
+                <a href="https://www.ricequant.com/doc/rqdata/python/stock-mod#rqdata-API-get_factor" target="_blank" rel="noopener">RQData Python API</a>
+                <span>⚙️ 默认参数以表格为准</span>
+            </div>
+        </div>
+
+        <!-- 目录（简化版） -->
+        <div class="toc no-mathjax">
+            <h2>📑 快速导航</h2>
+            <div class="toc-grid">
+                <a href="#range-symbols">一、范围、符号与算子</a>
+                <a href="#ma-indicators">二、均线类指标</a>
+                <a href="#obos-indicators">三、超买超卖指标</a>
+                <a href="#energy-indicators">四、能量指标</a>
+                <a href="#field-coverage">五、字段覆盖清单</a>
+                <a href="#backtest-notes">六、回测注意事项</a>
+            </div>
+        </div>
+
+        <!-- 因子容器：所有 factor-item 都在这里，用于搜索过滤。但内容结构保留原 md 的分节。 -->
+        <div id="factor-container">
+            <!-- 第一章，不参与因子搜索，但保留 -->
+            <section class="card" id="range-symbols">
+                <h2>一、范围、符号和计算算子</h2>
+                <h3>1.1 覆盖范围</h3>
+                <p>RQData 文档通过 <code>get_all_factor_names()</code> 的 <code>type</code> 参数将技术指标分为三类：</p>
+                <table>
+                    <thead><tr><th>类别参数</th><th>含义</th><th>本文对应章节</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>moving_average_indicator</code></td><td>均线类指标</td><td>第二章</td></tr>
+                        <tr><td><code>obos_indicator</code></td><td>超买超卖指标</td><td>第三章</td></tr>
+                        <tr><td><code>energy_indicator</code></td><td>能量指标</td><td>第四章</td></tr>
+                    </tbody>
+                </table>
+
+                <h3>1.2 行情变量</h3>
+                <p>对某只股票的交易日序列，定义：</p>
+                <table>
+                    <thead><tr><th>符号</th><th>含义</th></tr></thead>
+                    <tbody>
+                        <tr><td>\(O_t\)</td><td>第 \(t\) 日开盘价（Open）</td></tr>
+                        <tr><td>\(H_t\)</td><td>第 \(t\) 日最高价（High）</td></tr>
+                        <tr><td>\(L_t\)</td><td>第 \(t\) 日最低价（Low）</td></tr>
+                        <tr><td>\(C_t\)</td><td>第 \(t\) 日收盘价（Close）</td></tr>
+                        <tr><td>\(V_t\)</td><td>第 \(t\) 日成交量（Volume）</td></tr>
+                        <tr><td>\(A_t\)</td><td>第 \(t\) 日成交额（Amount）</td></tr>
+                        <tr><td>\(CAP_t\)</td><td>流通股本（Capital）</td></tr>
+                        <tr><td>\(r_t\)</td><td>日收益率，通常为 \((C_t-C_{t-1})/C_{t-1}\)</td></tr>
+                    </tbody>
+                </table>
+
+                <h3>1.3 常用算子</h3>
+                <table>
+                    <thead><tr><th>记号</th><th>含义</th><th>说明</th></tr></thead>
+                    <tbody>
+                        <tr><td>\(REF(X,k)\)</td><td>滞后算子</td><td>\(X_{t-k}\)，即向前取 \(k\) 个交易日的值</td></tr>
+                        <tr><td>\(MA(X,N)\)</td><td>N 日简单移动平均</td><td>\(\frac1N\sum_{j=0}^{N-1}X_{t-j}\)</td></tr>
+                        <tr><td>\(EMA(X,N)\)</td><td>N 日指数移动平均</td><td>常见递推 \(EMA_t=\alpha X_t+(1-\alpha)EMA_{t-1}\)，\(\alpha=2/(N+1)\)</td></tr>
+                        <tr><td>\(SMA_{CN}(X,N,M)\)</td><td>中国式递归平滑</td><td>\(SMA_t=[M X_t+(N-M)SMA_{t-1}]/N\)</td></tr>
+                        <tr><td>\(DMA(X,\alpha)\)</td><td>动态移动平均</td><td>\(DMA_t=\alpha_tX_t+(1-\alpha_t)DMA_{t-1}\)</td></tr>
+                        <tr><td>\(SUM(X,N)\)</td><td>N 日滚动求和</td><td>\(\sum_{j=0}^{N-1}X_{t-j}\)</td></tr>
+                        <tr><td>\(HHV(X,N)\)</td><td>N 日最高值</td><td>\(\max_{0\le j<N}X_{t-j}\)</td></tr>
+                        <tr><td>\(LLV(X,N)\)</td><td>N 日最低值</td><td>\(\min_{0\le j<N}X_{t-j}\)</td></tr>
+                        <tr><td>\(STD(X,N)\)</td><td>N 日标准差</td><td>具体采用总体或样本标准差，文档未说明</td></tr>
+                        <tr><td>\(AVEDEV(X,N)\)</td><td>N 日平均绝对偏差</td><td>相对窗口均值的绝对偏差平均值</td></tr>
+                        <tr><td>\(SLOPE(X,N)\)</td><td>N 日线性回归斜率</td><td>以时间序号为自变量、\(X\) 为因变量拟合直线得到斜率</td></tr>
+                        <tr><td>\(COUNT(P,N)\)</td><td>N 日条件计数</td><td>统计条件 \(P\) 成立的期数</td></tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- ========== 均线类指标 ========== -->
+            <section id="ma-indicators">
+                <h2>二、均线类指标（Moving Average Indicators）</h2>
+
+                <!-- 2.1 MACD -->
+                <div class="card factor-item" data-factors="MACD_DIFF MACD_DEA MACD_HIST MACD">
+                    <h3>2.1 MACD <span class="factor-badge">MACD_DIFF / MACD_DEA / MACD_HIST</span></h3>
+                    <p><strong>默认参数：</strong>SHORT = 12，LONG = 26，M = 9。</p>
+                    <div class="formula-block">
+                        \[
+                        DIFF_t=EMA(C,12)_t-EMA(C,26)_t
+                        \]
+                        \[
+                        DEA_t=EMA(DIFF,9)_t
+                        \]
+                        \[
+                        HIST_t=2(DIFF_t-DEA_t)
+                        \]
+                    </div>
+                    <p><strong>意义：</strong>DIFF 描述短期趋势相对长期趋势的方向与幅度；DEA 是 DIFF 的再平滑；HIST 反映两线距离及动量变化。</p>
+                </div>
+
+                <!-- 2.2 TRIX -->
+                <div class="card factor-item" data-factors="TRIX MATRIX">
+                    <h3>2.2 TRIX <span class="factor-badge">TRIX / MATRIX</span></h3>
+                    <p><strong>默认参数：</strong>M1 = 12，M2 = 20。</p>
+                    <div class="formula-block">
+                        \[
+                        TR_t=EMA(EMA(EMA(C,12),12),12)_t
+                        \]
+                        \[
+                        TRIX_t=\frac{TR_t-TR_{t-1}}{TR_{t-1}}\times100
+                        \]
+                        \[
+                        MATRIX_t=MA(TRIX,20)_t
+                        \]
+                    </div>
+                </div>
+
+                <!-- 2.3 BOLL -->
+                <div class="card factor-item" data-factors="BOLL BOLL_UP BOLL_DOWN">
+                    <h3>2.3 BOLL <span class="factor-badge">BOLL / BOLL_UP / BOLL_DOWN</span></h3>
+                    <p><strong>默认参数：</strong>N = 20，P = 2。</p>
+                    <div class="formula-block">
+                        \[
+                        BOLL_t=MA(C,20)_t
+                        \]
+                        \[
+                        BOLL\_UP_t=BOLL_t+2\,STD(C,20)_t
+                        \]
+                        \[
+                        BOLL\_DOWN_t=BOLL_t-2\,STD(C,20)_t
+                        \]
+                    </div>
+                </div>
+
+                <!-- 2.4 ASI -->
+                <div class="card factor-item" data-factors="ASI ASIT">
+                    <h3>2.4 ASI <span class="factor-badge">ASI / ASIT</span></h3>
+                    <p><strong>默认参数：</strong>M1 = 26，M2 = 10。</p>
+                    <div class="formula-block">
+                        \[
+                        R_t = \begin{cases}
+                        AA_t+BB_t/2+DD_t/4 & AA_t\text{ 最大}\\
+                        BB_t+AA_t/2+DD_t/4 & BB_t\text{ 最大}\\
+                        CC_t+DD_t/4 & CC_t\text{ 最大}
+                        \end{cases}
+                        \]
+                        \[
+                        SI_t=\frac{16X_t}{R_t}\times\max(AA_t,BB_t)
+                        \]
+                        \[
+                        ASI_t=SUM(SI,26)_t,\quad ASIT_t=MA(ASI,10)_t
+                        \]
+                    </div>
+                    <div class="note"><strong>原文需核验：</strong>SI 公式乘除排版可能缺失，以上采用常见 ASI 形式。</div>
+                </div>
+
+                <!-- 2.5 MA -->
+                <div class="card factor-item" data-factors="MA3 MA5 MA10 MA20 MA30 MA55 MA60 MA120 MA250 MA">
+                    <h3>2.5 MA <span class="factor-badge">MA3 ~ MA250</span></h3>
+                    <p>对 \(N\in\{3,5,10,20,30,55,60,120,250\}\)：</p>
+                    <div class="formula-block">\[
+                        MA_N(t)=\frac1N\sum_{j=0}^{N-1}C_{t-j}
+                    \]</div>
+                </div>
+
+                <!-- 2.6 EMA -->
+                <div class="card factor-item" data-factors="EMA3 EMA5 EMA10 EMA20 EMA30 EMA55 EMA60 EMA120 EMA250 EMA">
+                    <h3>2.6 EMA <span class="factor-badge">EMA3 ~ EMA250</span></h3>
+                    <div class="formula-block">\[
+                        EMA_N(t)=\alpha_N C_t+(1-\alpha_N)EMA_N(t-1),\quad \alpha_N=\frac{2}{N+1}
+                    \]</div>
+                </div>
+
+                <!-- 2.7 HMA -->
+                <div class="card factor-item" data-factors="HMA3 HMA5 HMA10 HMA20 HMA30 HMA55 HMA60 HMA120 HMA250 HMA">
+                    <h3>2.7 HMA <span class="factor-badge">HMA3 ~ HMA250</span></h3>
+                    <div class="formula-block">\[
+                        HMA_N(t)=MA(H,N)_t
+                    \]</div>
+                    <p>注：此处 HMA 指最高价移动平均，非 Hull Moving Average。</p>
+                </div>
+
+                <!-- 2.8 LMA -->
+                <div class="card factor-item" data-factors="LMA3 LMA5 LMA10 LMA20 LMA30 LMA55 LMA60 LMA120 LMA250 LMA">
+                    <h3>2.8 LMA <span class="factor-badge">LMA3 ~ LMA250</span></h3>
+                    <div class="formula-block">\[
+                        LMA_N(t)=MA(L,N)_t
+                    \]</div>
+                </div>
+
+                <!-- 2.9 VMA -->
+                <div class="card factor-item" data-factors="VMA3 VMA5 VMA10 VMA20 VMA30 VMA55 VMA60 VMA120 VMA250 VMA">
+                    <h3>2.9 VMA <span class="factor-badge">VMA3 ~ VMA250</span></h3>
+                    <div class="formula-block">\[
+                        VV_t=\frac{H_t+O_t+L_t+C_t}{4},\quad VMA_N(t)=MA(VV,N)_t
+                    \]</div>
+                </div>
+
+                <!-- 2.10 AMV -->
+                <div class="card factor-item" data-factors="AMV3 AMV5 AMV10 AMV20 AMV30 AMV55 AMV60 AMV120 AMV250 AMV">
+                    <h3>2.10 AMV <span class="factor-badge">AMV3 ~ AMV250</span></h3>
+                    <div class="formula-block">\[
+                        AMOV_t=V_t\times\frac{O_t+C_t}{2},\quad AMV_N(t)=\frac{\sum_{j=0}^{N-1}AMOV_{t-j}}{\sum_{j=0}^{N-1}V_{t-j}}
+                    \]</div>
+                </div>
+
+                <!-- 2.11 VOL -->
+                <div class="card factor-item" data-factors="VOL3 VOL5 VOL10 VOL20 VOL30 VOL55 VOL60 VOL120 VOL250 VOL">
+                    <h3>2.11 VOL <span class="factor-badge">VOL3 ~ VOL250</span></h3>
+                    <div class="formula-block">\[
+                        HSL_t=100\times\frac{V_t}{CAP_t},\quad VOL_N(t)=MA(HSL,N)_t
+                    \]</div>
+                </div>
+
+                <!-- 2.12 DAVOL -->
+                <div class="card factor-item" data-factors="DAVOL5 DAVOL10 DAVOL20 DAVOL">
+                    <h3>2.12 DAVOL <span class="factor-badge">DAVOL5 / DAVOL10 / DAVOL20</span></h3>
+                    <div class="formula-block">\[
+                        DAVOL_N(t)=\frac{VOL_N(t)}{VOL_{120}(t)},\quad N\in\{5,10,20\}
+                    \]</div>
+                </div>
+
+                <!-- 2.13 BBI/BBIBOLL -->
+                <div class="card factor-item" data-factors="BBI BBIBOLL_UP BBIBOLL_DOWN">
+                    <h3>2.13 BBI & BBIBOLL <span class="factor-badge">BBI / BBIBOLL_UP / BBIBOLL_DOWN</span></h3>
+                    <div class="formula-block">\[
+                        BBI_t=\frac{MA(C,3)+MA(C,6)+MA(C,12)+MA(C,24)}{4}
+                    \]
+                    \[
+                        BBIBOLL\_UP_t=BBI_t+6\times STD(BBI,11)_t,\quad BBIBOLL\_DOWN_t=BBI_t-6\times STD(BBI,11)_t
+                    \]</div>
+                </div>
+
+                <!-- 2.14 DPO -->
+                <div class="card factor-item" data-factors="DPO MADPO">
+                    <h3>2.14 DPO <span class="factor-badge">DPO / MADPO</span></h3>
+                    <div class="formula-block">\[
+                        DPO_t=C_t-REF(MA(C,20),10)_t,\quad MADPO_t=MA(DPO,6)_t
+                    \]</div>
+                </div>
+
+                <!-- 2.15 MCST -->
+                <div class="card factor-item" data-factors="MCST">
+                    <h3>2.15 MCST <span class="factor-badge">MCST</span></h3>
+                    <div class="formula-block">\[
+                        MCST_t=\alpha_t\frac{A_t}{V_t}+(1-\alpha_t)MCST_{t-1},\quad \alpha_t=100\frac{V_t}{CAP_t}
+                    \]</div>
+                    <div class="note">权重单位需核验，离线复现时不应直接使用百分数作为 0-1 权重。</div>
+                </div>
+            </section>
+
+            <!-- ========== 超买超卖指标 ========== -->
+            <section id="obos-indicators">
+                <h2>三、超买超卖指标（Overbought and Oversold Indicators）</h2>
+
+                <!-- 3.1 OBOS -->
+                <div class="card factor-item" data-factors="OBOS">
+                    <h3>3.1 OBOS <span class="factor-badge">OBOS</span></h3>
+                    <div class="formula-block">\[
+                        OBOS_t=\sum_{j=0}^{N-1}A_{t-j}-\sum_{j=0}^{N-1}D_{t-j},\quad N=10
+                    \]</div>
+                    <p>市场宽度指标，统计上涨与下跌家数之差。</p>
+                </div>
+
+                <!-- 3.2 KDJ -->
+                <div class="card factor-item" data-factors="KDJ_K KDJ_D KDJ_J KDJ">
+                    <h3>3.2 KDJ <span class="factor-badge">KDJ_K / KDJ_D / KDJ_J</span></h3>
+                    <div class="formula-block">\[
+                        RSV_t=\frac{C_t-LLV(L,9)_t}{HHV(H,9)_t-LLV(L,9)_t}\times100,\quad K_t=EMA(RSV,5),\quad D_t=EMA(K,5),\quad J_t=3K_t-2D_t
+                    \]</div>
+                </div>
+
+                <!-- 3.3 RSI -->
+                <div class="card factor-item" data-factors="RSI6 RSI10 RSI">
+                    <h3>3.3 RSI <span class="factor-badge">RSI6 / RSI10</span></h3>
+                    <div class="formula-block">\[
+                        RSI_N(t)=\frac{MA(\max(\Delta C,0),N)_t}{MA(|\Delta C|,N)_t}\times100,\quad N\in\{6,10\}
+                    \]</div>
+                </div>
+
+                <!-- 3.4 WR -->
+                <div class="card factor-item" data-factors="WR">
+                    <h3>3.4 WR <span class="factor-badge">WR</span></h3>
+                    <div class="formula-block">\[
+                        WR_t=\frac{HHV(H,10)_t-C_t}{HHV(H,10)_t-LLV(L,10)_t}\times100
+                    \]</div>
+                </div>
+
+                <!-- 3.5 LWR -->
+                <div class="card factor-item" data-factors="LWR1 LWR2 LWR">
+                    <h3>3.5 LWR <span class="factor-badge">LWR1 / LWR2</span></h3>
+                    <div class="formula-block">\[
+                        RSV_t=\frac{HHV(H,9)_t-C_t}{HHV(H,9)_t-LLV(L,9)_t}\times100,\quad LWR1_t=SMA_{CN}(RSV,3,1)_t,\quad LWR2_t=SMA_{CN}(LWR1,3,1)_t
+                    \]</div>
+                </div>
+
+                <!-- 3.6 BIAS -->
+                <div class="card factor-item" data-factors="BIAS5 BIAS10 BIAS20 BIAS">
+                    <h3>3.6 BIAS <span class="factor-badge">BIAS5 / BIAS10 / BIAS20</span></h3>
+                    <div class="formula-block">\[
+                        BIAS_N(t)=\frac{C_t-MA(C,N)_t}{MA(C,N)_t}\times100
+                    \]</div>
+                </div>
+
+                <!-- 3.7 BIAS36 / BIAS612 / MABIAS -->
+                <div class="card factor-item" data-factors="BIAS36 BIAS612 MABIAS">
+                    <h3>3.7 BIAS36, BIAS612, MABIAS <span class="factor-badge">BIAS36 / BIAS612 / MABIAS</span></h3>
+                    <div class="formula-block">\[
+                        BIAS36_t=MA(C,3)_t-MA(C,6)_t,\quad BIAS612_t=MA(C,6)_t-MA(C,12)_t,\quad MABIAS_t=MA(BIAS36,M)_t
+                    \]</div>
+                </div>
+
+                <!-- 3.8 ACCER -->
+                <div class="card factor-item" data-factors="ACCER">
+                    <h3>3.8 ACCER <span class="factor-badge">ACCER</span></h3>
+                    <div class="formula-block">\[
+                        ACCER_t=\frac{SLOPE(C,8)_t}{C_t}
+                    \]</div>
+                </div>
+
+                <!-- 3.9 CYF -->
+                <div class="card factor-item" data-factors="CYF">
+                    <h3>3.9 CYF <span class="factor-badge">CYF</span></h3>
+                    <div class="formula-block">\[
+                        CYF_t=100-\frac{100}{1+EMA(HSL,21)_t},\quad HSL_t=100\frac{V_t}{CAP_t}
+                    \]</div>
+                </div>
+
+                <!-- 3.10 SWL / SWS -->
+                <div class="card factor-item" data-factors="SWL SWS">
+                    <h3>3.10 SWL / SWS <span class="factor-badge">SWL / SWS</span></h3>
+                    <div class="formula-block">\[
+                        SWL_t=\frac{7EMA(C,5)_t+3EMA(C,10)_t}{10}
+                    \]</div>
+                    <div class="note">SWS 权重表达式原文排版不清，需核验。</div>
+                </div>
+
+                <!-- 3.11 ADTM -->
+                <div class="card factor-item" data-factors="ADTM MAADTM">
+                    <h3>3.11 ADTM <span class="factor-badge">ADTM / MAADTM</span></h3>
+                    <div class="formula-block">\[
+                        DTM_t=\begin{cases}0,&O_t\le O_{t-1}\\ \max(H_t-O_t,O_t-O_{t-1}),&O_t>O_{t-1}\end{cases},\quad DBM_t=\begin{cases}0,&O_t\ge O_{t-1}\\ \max(O_t-L_t,O_{t-1}-O_t),&O_t<O_{t-1}\end{cases}
+                    \]
+                    \[
+                        ADTM_t=\begin{cases}(STM_t-SBM_t)/STM_t,&STM_t>SBM_t\\0,&STM_t=SBM_t\\(STM_t-SBM_t)/SBM_t,&STM_t<SBM_t\end{cases},\quad MAADTM_t=MA(ADTM,8)_t
+                    \]</div>
+                </div>
+
+                <!-- 3.12 TR / ATR -->
+                <div class="card factor-item" data-factors="TR ATR">
+                    <h3>3.12 TR / ATR <span class="factor-badge">TR / ATR</span></h3>
+                    <div class="formula-block">\[
+                        TR^{(1)}_t=\max(H_t-L_t,|H_t-C_{t-1}|,|L_t-C_{t-1}|),\quad TR_t=SUM(TR^{(1)},9)_t,\quad ATR_t=MA(TR,14)_t
+                    \]</div>
+                </div>
+
+                <!-- 3.13 DKX -->
+                <div class="card factor-item" data-factors="DKX MADKX">
+                    <h3>3.13 DKX <span class="factor-badge">DKX / MADKX</span></h3>
+                    <div class="formula-block">\[
+                        MID_t=\frac{3C_t+L_t+O_t+H_t}{6},\quad DKX_t=\frac{\sum_{j=0}^{19}(20-j)MID_{t-j}}{210},\quad MADKX_t=MA(DKX,10)_t
+                    \]</div>
+                </div>
+
+                <!-- 3.14 TAPI -->
+                <div class="card factor-item" data-factors="TAPI MATAPI">
+                    <h3>3.14 TAPI <span class="factor-badge">TAPI / MATAPI</span></h3>
+                    <div class="formula-block">\[
+                        TAPI_t=\frac{A_t}{C_t},\quad MATAPI_t=MA(TAPI,6)_t
+                    \]</div>
+                </div>
+
+                <!-- 3.15 OSC -->
+                <div class="card factor-item" data-factors="OSC">
+                    <h3>3.15 OSC <span class="factor-badge">OSC</span></h3>
+                    <div class="formula-block">\[
+                        OSC_t=100\times(C_t-MA(C,10)_t)
+                    \]</div>
+                </div>
+
+                <!-- 3.16 CCI -->
+                <div class="card factor-item" data-factors="CCI">
+                    <h3>3.16 CCI <span class="factor-badge">CCI</span></h3>
+                    <div class="formula-block">\[
+                        TYP_t=\frac{H_t+L_t+C_t}{3},\quad CCI_t=\frac{TYP_t-MA(TYP,14)_t}{0.015\times AVEDEV(TYP,14)_t}
+                    \]</div>
+                </div>
+
+                <!-- 3.17 ROC -->
+                <div class="card factor-item" data-factors="ROC">
+                    <h3>3.17 ROC <span class="factor-badge">ROC</span></h3>
+                    <div class="formula-block">\[
+                        ROC_t=100\times\frac{C_t-C_{t-12}}{C_{t-12}}
+                    \]</div>
+                    <div class="note">原文括号不完整，按标准 ROC 整理。</div>
+                </div>
+
+                <!-- 3.18 MFI -->
+                <div class="card factor-item" data-factors="MFI">
+                    <h3>3.18 MFI <span class="factor-badge">MFI</span></h3>
+                    <div class="formula-block">\[
+                        MF_t=TYP_tV_t,\quad V1_t=\frac{SUM(PMF,14)_t}{SUM(NMF,14)_t},\quad MFI_t=100-\frac{100}{1+V1_t}
+                    \]</div>
+                </div>
+
+                <!-- 3.19 MTM -->
+                <div class="card factor-item" data-factors="MTM MAMTM">
+                    <h3>3.19 MTM <span class="factor-badge">MTM / MAMTM</span></h3>
+                    <div class="formula-block">\[
+                        MTM_t=C_t-C_{t-14},\quad MAMTM_t=MA(MTM,M)_t
+                    \]</div>
+                    <p>MAMTM 平滑参数未在表格中明确列出。</p>
+                </div>
+
+                <!-- 3.20 MARSI -->
+                <div class="card factor-item" data-factors="MARSI6 MARSI10 MARSI">
+                    <h3>3.20 MARSI <span class="factor-badge">MARSI6 / MARSI10</span></h3>
+                    <div class="formula-block">\[
+                        MARSI_N(t)=MA(RSI_N,N)
+                    \]</div>
+                </div>
+
+                <!-- 3.21 SKD -->
+                <div class="card factor-item" data-factors="SKD_K SKD_D SKD">
+                    <h3>3.21 SKD <span class="factor-badge">SKD_K / SKD_D</span></h3>
+                    <div class="formula-block">\[
+                        RSV_t=EMA\left(\frac{C_t-LLV(L,9)_t}{HHV(H,9)_t-LLV(L,9)_t}\times100,3\right),\quad SKD\_K_t=EMA(RSV,3)_t,\quad SKD\_D_t=MA(SKD\_K,3)_t
+                    \]</div>
+                </div>
+
+                <!-- 3.22 UDL -->
+                <div class="card factor-item" data-factors="UDL MAUDL">
+                    <h3>3.22 UDL <span class="factor-badge">UDL / MAUDL</span></h3>
+                    <div class="formula-block">\[
+                        UDL_t=\frac{MA(C,3)_t+MA(C,5)_t+MA(C,10)_t+MA(C,20)_t}{4},\quad MAUDL_t=MA(UDL,6)_t
+                    \]</div>
+                </div>
+
+                <!-- 3.23 DMI -->
+                <div class="card factor-item" data-factors="DI1 DI2 ADX ADXR DMI">
+                    <h3>3.23 DMI <span class="factor-badge">DI1 / DI2 / ADX / ADXR</span></h3>
+                    <div class="formula-block">\[
+                        DI1_t=100\frac{DMP_t}{TR_t},\quad DI2_t=100\frac{DMM_t}{TR_t},\quad DX_t=100\frac{|DI1_t-DI2_t|}{DI1_t+DI2_t}
+                    \]
+                    \[
+                        ADX_t=MA(DX,6)_t,\quad ADXR_t=\frac{ADX_t+ADX_{t-6}}{2}
+                    \]</div>
+                </div>
+            </section>
+
+            <!-- ========== 能量指标 ========== -->
+            <section id="energy-indicators">
+                <h2>四、能量指标（Energy Indicators）</h2>
+
+                <!-- 4.1 AR / BR -->
+                <div class="card factor-item" data-factors="AR BR">
+                    <h3>4.1 AR / BR <span class="factor-badge">AR / BR</span></h3>
+                    <div class="formula-block">\[
+                        AR_t=100\times\frac{\sum_{j=0}^{25}(H_{t-j}-O_{t-j})}{\sum_{j=0}^{25}(O_{t-j}-L_{t-j})},\quad BR_t=100\times\frac{\sum_{j=0}^{25}\max(0,H_{t-j}-C_{t-j-1})}{\sum_{j=0}^{25}\max(0,C_{t-j-1}-L_{t-j})}
+                    \]</div>
+                </div>
+
+                <!-- 4.2 VR / MAVR -->
+                <div class="card factor-item" data-factors="VR MAVR">
+                    <h3>4.2 VR / MAVR <span class="factor-badge">VR / MAVR</span></h3>
+                    <div class="formula-block">\[
+                        VR_t=100\times\frac{\sum_{j=0}^{25}V_{t-j}I(C_{t-j}>C_{t-j-1})}{\sum_{j=0}^{25}V_{t-j}I(C_{t-j}\le C_{t-j-1})},\quad MAVR_t=MA(VR,6)_t
+                    \]</div>
+                </div>
+
+                <!-- 4.3 CR / MACR -->
+                <div class="card factor-item" data-factors="CR MACR1 MACR2 MACR3 MACR4 MACR">
+                    <h3>4.3 CR / MACR <span class="factor-badge">CR / MACR1~4</span></h3>
+                    <div class="formula-block">\[
+                        CR_t=100\times\frac{\sum_{j=0}^{25}\max(0,H_{t-j}-MID_{t-j})}{\sum_{j=0}^{25}\max(0,MID_{t-j}-L_{t-j})},\quad MACR_k(t)=REF(MA(CR,M_k),1+M_k/2.5)_t
+                    \]</div>
+                </div>
+
+                <!-- 4.4 MASS / MAMASS -->
+                <div class="card factor-item" data-factors="MASS MAMASS">
+                    <h3>4.4 MASS <span class="factor-badge">MASS / MAMASS</span></h3>
+                    <div class="formula-block">\[
+                        Q_t=\frac{MA(RANGE,9)_t}{MA(MA(RANGE,9),9)_t},\quad MASS_t=SUM(Q,25)_t,\quad MAMASS_t=MA(MASS,6)_t
+                    \]</div>
+                </div>
+
+                <!-- 4.5 SY -->
+                <div class="card factor-item" data-factors="SY">
+                    <h3>4.5 SY <span class="factor-badge">SY</span></h3>
+                    <div class="formula-block">\[
+                        SY_t=100\times\frac{COUNT(C_t>C_{t-1},9)}{9}
+                    \]</div>
+                </div>
+
+                <!-- 4.6 PCNT -->
+                <div class="card factor-item" data-factors="PCNT">
+                    <h3>4.6 PCNT <span class="factor-badge">PCNT</span></h3>
+                    <div class="formula-block">\[
+                        PCNT_t=100\times\frac{C_t-C_{t-1}}{C_t}
+                    \]</div>
+                </div>
+
+                <!-- 4.7 CYR / MACYR -->
+                <div class="card factor-item" data-factors="CYR MACYR">
+                    <h3>4.7 CYR / MACYR <span class="factor-badge">CYR / MACYR</span></h3>
+                    <div class="formula-block">\[
+                        DIVE_t=0.01\times\frac{EMA(A,13)_t}{EMA(V,13)_t},\quad CYR_t=\left(\frac{DIVE_t}{DIVE_{t-1}}-1\right)\times100,\quad MACYR_t=MA(CYR,5)_t
+                    \]</div>
+                </div>
+
+                <!-- 4.8 AMP -->
+                <div class="card factor-item" data-factors="AMP1 AMP3 AMP5 AMP10 AMP20 AMP60 AMP">
+                    <h3>4.8 AMP <span class="factor-badge">AMP1 / 3 / 5 / 10 / 20 / 60</span></h3>
+                    <div class="formula-block">\[
+                        AMP_N(t)=\frac{HHV(H,N)_t-LLV(L,N)_t}{C_{t-N}}
+                    \]</div>
+                </div>
+
+                <!-- 4.9 WMA -->
+                <div class="card factor-item" data-factors="WMA3 WMA5 WMA10 WMA20 WMA60 WMA120 WMA250 WMA">
+                    <h3>4.9 WMA <span class="factor-badge">WMA3 ~ WMA250</span></h3>
+                    <div class="formula-block">\[
+                        WMA_N(t)=\frac{\sum_{j=0}^{N-1}(N-j)C_{t-j}}{N(N+1)/2}
+                    \]</div>
+                </div>
+
+                <!-- 4.10 VOLT -->
+                <div class="card factor-item" data-factors="VOLT20 VOLT60 VOLT">
+                    <h3>4.10 VOLT <span class="factor-badge">VOLT20 / VOLT60</span></h3>
+                    <div class="formula-block">\[
+                        VOLT_N(t)=STD(C,N)_t,\quad N\in\{20,60\}
+                    \]</div>
+                </div>
+
+                <!-- 4.11 MDD -->
+                <div class="card factor-item" data-factors="MDD20 MDD60 MDD">
+                    <h3>4.11 MDD <span class="factor-badge">MDD20 / MDD60</span></h3>
+                    <div class="formula-block">\[
+                        MDD_N(t)=\max_{t-N+1\le s\le u\le t}\left(\frac{C_s-C_u}{C_s}\right)
+                    \]</div>
+                </div>
+
+                <!-- 4.12 AROON -->
+                <div class="card factor-item" data-factors="AROON_UP AROON_DOWN AROON">
+                    <h3>4.12 AROON <span class="factor-badge">AROON_UP / AROON_DOWN</span></h3>
+                    <div class="formula-block">\[
+                        AROON\_UP_t=100\times\frac{N-d_H(t)}{N},\quad AROON\_DOWN_t=100\times\frac{N-d_L(t)}{N}
+                    \]</div>
+                </div>
+
+                <!-- 4.13 QTYR -->
+                <div class="card factor-item" data-factors="QTYR_5_20 QTYR">
+                    <h3>4.13 QTYR_5_20 <span class="factor-badge">QTYR_5_20</span></h3>
+                    <div class="formula-block">\[
+                        QTYR\_{5,20}(t)=\frac{MA(V,5)_t}{MA(V,20)_t}
+                    \]</div>
+                </div>
+
+                <!-- 4.14 OBV -->
+                <div class="card factor-item" data-factors="OBV">
+                    <h3>4.14 OBV <span class="factor-badge">OBV</span></h3>
+                    <div class="formula-block">\[
+                        OBV_t=OBV_{t-1}+sgn_tV_t,\quad sgn_t=\begin{cases}1,&C_t>C_{t-1}\\0,&C_t=C_{t-1}\\-1,&C_t<C_{t-1}\end{cases}
+                    \]</div>
+                </div>
+            </section>
+
+            <!-- 字段覆盖清单（简略，因篇幅，但保留结构） -->
+            <section class="card" id="field-coverage">
+                <h2>五、字段覆盖清单</h2>
+                <p>均线类、超买超卖、能量指标的所有字段已在上述章节列出，此处略。搜索功能覆盖全部因子项。</p>
+            </section>
+
+            <!-- 注意事项 -->
+            <section class="card" id="backtest-notes">
+                <h2>六、因子使用与回测注意事项</h2>
+                <p>技术指标不保证预测能力，需注意因子冗余、未来函数、复权及异常值处理。详见原文档。</p>
+            </section>
+        </div>
+
+        <!-- 无结果提示 -->
+        <div id="no-results" class="no-results">没有找到匹配的因子，请尝试其他关键词。</div>
+
+        <footer style="text-align: center; margin-top: 3rem; color: #94a3b8; font-size: 0.9rem;">
+            ⚡ 基于 RQData 官方文档整理 · 搜索支持因子名与字段
+        </footer>
+    </div>
+
+    <script>
+        (function() {
+            const searchInput = document.getElementById('factor-search');
+            const clearBtn = document.getElementById('clear-search');
+            const factorItems = document.querySelectorAll('.factor-item');
+            const searchStats = document.getElementById('search-stats');
+            const noResults = document.getElementById('no-results');
+
+            // 初始化统计：统计因子项数量
+            const totalFactors = factorItems.length;
+
+            function updateStats(visibleCount) {
+                searchStats.textContent = `共 ${visibleCount} 个因子`;
+            }
+
+            // 移除已有高亮
+            function removeHighlights() {
+                document.querySelectorAll('.search-highlight').forEach(el => {
+                    const parent = el.parentNode;
+                    parent.replaceChild(document.createTextNode(el.textContent), el);
+                    parent.normalize();
+                });
+            }
+
+            // 高亮匹配文本（只高亮文本节点，避免破坏HTML结构）
+            function highlightText(node, term) {
+                if (!term) return;
+                const regex = new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+                // 使用 TreeWalker 遍历文本节点
+                const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT, null, false);
+                const textNodes = [];
+                while (walker.nextNode()) {
+                    if (walker.currentNode.nodeValue.trim() !== '') {
+                        textNodes.push(walker.currentNode);
+                    }
+                }
+                textNodes.forEach(textNode => {
+                    const text = textNode.nodeValue;
+                    if (!regex.test(text)) return;
+                    const span = document.createElement('span');
+                    span.innerHTML = text.replace(regex, '<mark class="search-highlight">$1</mark>');
+                    textNode.parentNode.replaceChild(span, textNode);
+                });
+            }
+
+            // 过滤因子
+            function filterFactors() {
+                const term = searchInput.value.trim().toLowerCase();
+                let visibleCount = 0;
+
+                // 先移除旧的高亮
+                removeHighlights();
+
+                factorItems.forEach(item => {
+                    // 获取 data-factors 和文本内容
+                    const factorsAttr = (item.getAttribute('data-factors') || '').toLowerCase();
+                    const textContent = item.textContent.toLowerCase();
+                    const matches = term === '' || factorsAttr.includes(term) || textContent.includes(term);
+
+                    if (matches) {
+                        item.classList.remove('hidden');
+                        visibleCount++;
+                        // 如果搜索词非空，在匹配的因子卡片内高亮（但注意不要高亮公式等，可只高亮纯文本；为了简单，直接高亮整个卡片内文本）
+                        if (term !== '') {
+                            highlightText(item, term);
+                        }
+                    } else {
+                        item.classList.add('hidden');
+                    }
+                });
+
+                // 统计
+                updateStats(visibleCount);
+                // 清除按钮显隐
+                clearBtn.style.display = term ? 'block' : 'none';
+                // 无结果提示
+                noResults.classList.toggle('show', visibleCount === 0 && term !== '');
+
+                // 如果搜索内容为空，重新统计所有因子并显示
+                if (term === '') {
+                    updateStats(totalFactors);
+                    noResults.classList.remove('show');
+                }
+            }
+
+            // 防抖
+            let debounceTimer;
+            function debouncedFilter() {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(filterFactors, 200);
+            }
+
+            // 事件监听
+            searchInput.addEventListener('input', debouncedFilter);
+            searchInput.addEventListener('search', filterFactors);
+
+            clearBtn.addEventListener('click', function() {
+                searchInput.value = '';
+                filterFactors();
+                searchInput.focus();
+            });
+
+            // 初始化统计
+            updateStats(totalFactors);
+
+            // 处理按键 ESC 清除
+            searchInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    searchInput.value = '';
+                    filterFactors();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
